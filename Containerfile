@@ -1,41 +1,45 @@
-# Allow build scripts to be referenced without being copied into the final image
-FROM scratch AS ctx
-COPY build_files /
-COPY system_files /system_files
 
-# Base Image
-FROM ghcr.io/ublue-os/bazzite:stable
-## Other possible base images include:
-# FROM ghcr.io/ublue-os/bazzite:testing
-# FROM ghcr.io/ublue-os/aurora:stable
-# FROM ghcr.io/ublue-os/bluefin-nvidia-open:stable
-# 
-# ... and so on, here are more base images
-# Universal Blue Images: https://github.com/orgs/ublue-os/packages
-# Fedora base image: quay.io/fedora/fedora-bootc:44
-# CentOS base images: quay.io/centos-bootc/centos-bootc:stream10
 
-### [IM]MUTABLE /opt
-## Some bootable images, like Fedora, have /opt symlinked to /var/opt, in order to
-## make it mutable/writable for users. However, some packages write files to this directory,
-## thus its contents might be wiped out when bootc deploys an image, making it troublesome for
-## some packages. Eg, google-chrome, docker-desktop.
-##
-## Uncomment the following line if one desires to make /opt immutable and be able to be used
-## by the package manager.
+FROM ghcr.io/ublue-os/bazzite-deck:latest
 
-# RUN rm /opt && mkdir /opt
+RUN rm -rf /lib/modules/*
+#COPY --from="ghcr.io/swam-web/kinoite-gaming-next-generation:latest" /lib/modules /lib/modules
 
-### MODIFICATIONS
-## make modifications desired in your image and install packages by modifying the build.sh script
-## the following RUN directive does all the things required to run "build.sh" as recommended.
 
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    --mount=type=cache,dst=/var/cache \
-    --mount=type=cache,dst=/var/log \
-    --mount=type=tmpfs,dst=/tmp \
-    /ctx/build.sh
 
-### LINTING
-## Verify final image and contents are correct.
-RUN bootc container lint
+RUN cd /tmp && git clone --depth 1 https://github.com/Swam-web/Kinoite-Gaming-Next-Generation
+
+
+RUN sh /tmp/Kinoite-Gaming-Next-Generation/files/scripts/kernel-cachyos.sh
+
+RUN sh /tmp/Kinoite-Gaming-Next-Generation/files/scripts/tuning.sh
+
+
+RUN dnf5 -y remove systemd-oomd-defaults
+
+RUN dnf5 -y copr enable bieszczaders/kernel-cachyos-addons
+  RUN dnf5 -y install --allowerasing scx-scheds
+  RUN dnf5 -y install --allowerasing scx-tools
+  RUN dnf5 -y install --allowerasing ananicy-cpp
+  RUN dnf5 -y install --allowerasing cachyos-settings
+  RUN dnf5 -y install --allowerasing scx-manager
+  RUN dnf5 -y install --allowerasing cachyos-ananicy-rules
+  RUN dnf5 -y install --allowerasing fuse
+  RUN dnf5 -y install --allowerasing fuse3
+  RUN dnf5 -y install --allowerasing fuse-libs
+  RUN dnf5 -y install --allowerasing gamemode
+RUN dnf5 -y copr disable bieszczaders/kernel-cachyos-addons
+
+RUN test -e /usr/bin/ld || ln -s /usr/bin/ld.bfd /usr/bin/ld
+
+
+RUN cp -a /tmp/Kinoite-Gaming-Next-Generation/files/system/. /
+
+RUN ln -s /usr/lib/systemd/system/swam-btrfs-compress.service /etc/systemd/system/multi-user.target.wants/swam-btrfs-compress.service
+
+RUN set -euo pipefail && mkdir -p /usr/lib/dracut/dracut.conf.d && \
+  printf 'systemdsystemconfdir=/etc/systemd/system\nsystemdsystemunitdir=/usr/lib/systemd/system\n' > /usr/lib/dracut/dracut.conf.d/30-bootcrew-fix-bootc-module.conf && \
+  printf 'hostonly=no\nadd_dracutmodules+=" ostree bootc "\n' > /usr/lib/dracut/dracut.conf.d/30-bootcrew-bootc-modules.conf && \
+  for d in /lib/modules/*; do [ -d "$d" ] && depmod -a "$(basename "$d")"; done && \
+  kver=$(find /lib/modules -mindepth 1 -maxdepth 1 -type d ! -name '*.img' -printf '%f\n' | sort -V | tail -n 1) && \
+  test -n "$kver" && dracut --force --no-hostonly --reproducible --zstd --verbose --kver "$kver" "/lib/modules/$kver/initramfs.img"

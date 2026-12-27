@@ -1,6 +1,6 @@
 
 
-FROM ghcr.io/ublue-os/bazzite-deck:latest
+FROM FROM ghcr.io/marahhq/marah-os:minimal
 
 RUN rm -rf /lib/modules/*
 #COPY --from="ghcr.io/swam-web/kinoite-gaming-next-generation:latest" /lib/modules /lib/modules

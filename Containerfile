@@ -2,7 +2,7 @@ FROM ghcr.io/marahhq/marah-os:minimal
 
 RUN dnf5 -y install dnf5-plugins
 
-RUN rm -rf /lib/modules/*
+#RUN rm -rf /lib/modules/*
 #COPY --from="ghcr.io/swam-web/kinoite-gaming-next-generation:latest" /lib/modules /lib/modules
 
 RUN dnf5 -y install git curl wget

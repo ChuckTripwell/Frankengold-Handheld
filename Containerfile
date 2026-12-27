@@ -1,6 +1,6 @@
 
 
-FROM FROM ghcr.io/marahhq/marah-os:minimal
+FROM ghcr.io/marahhq/marah-os:minimal
 
 RUN rm -rf /lib/modules/*
 #COPY --from="ghcr.io/swam-web/kinoite-gaming-next-generation:latest" /lib/modules /lib/modules

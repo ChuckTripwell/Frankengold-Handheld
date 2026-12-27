@@ -39,9 +39,9 @@ RUN cp -a /tmp/Kinoite-Gaming-Next-Generation/files/system/. /
 
 RUN ln -s /usr/lib/systemd/system/swam-btrfs-compress.service /etc/systemd/system/multi-user.target.wants/swam-btrfs-compress.service
 
-#RUN set -euo pipefail && mkdir -p /usr/lib/dracut/dracut.conf.d && \
-#  printf 'systemdsystemconfdir=/etc/systemd/system\nsystemdsystemunitdir=/usr/lib/systemd/system\n' > /usr/lib/dracut/dracut.conf.d/30-bootcrew-fix-bootc-module.conf && \
-#  printf 'hostonly=no\nadd_dracutmodules+=" ostree bootc "\n' > /usr/lib/dracut/dracut.conf.d/30-bootcrew-bootc-modules.conf && \
-#  for d in /lib/modules/*; do [ -d "$d" ] && depmod -a "$(basename "$d")"; done && \
-#  kver=$(find /lib/modules -mindepth 1 -maxdepth 1 -type d ! -name '*.img' -printf '%f\n' | sort -V | tail -n 1) && \
-#  test -n "$kver" && dracut --force --no-hostonly --reproducible --zstd --verbose --kver "$kver" "/lib/modules/$kver/initramfs.img"
+RUN set -euo pipefail && mkdir -p /usr/lib/dracut/dracut.conf.d && \
+  printf 'systemdsystemconfdir=/etc/systemd/system\nsystemdsystemunitdir=/usr/lib/systemd/system\n' > /usr/lib/dracut/dracut.conf.d/30-bootcrew-fix-bootc-module.conf && \
+  printf 'hostonly=no\nadd_dracutmodules+=" ostree bootc "\n' > /usr/lib/dracut/dracut.conf.d/30-bootcrew-bootc-modules.conf && \
+  for d in /lib/modules/*; do [ -d "$d" ] && depmod -a "$(basename "$d")"; done && \
+  kver=$(find /lib/modules -mindepth 1 -maxdepth 1 -type d ! -name '*.img' -printf '%f\n' | sort -V | tail -n 1) && \
+  test -n "$kver" && dracut --force --no-hostonly --reproducible --zstd --verbose --kver "$kver" "/lib/modules/$kver/initramfs.img"

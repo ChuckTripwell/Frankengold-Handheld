@@ -1,13 +1,11 @@
-FROM ghcr.io/marahhq/marah-os:minimal
+FROM ghcr.io/ublue-os/bazzite-deck:latest
 
-RUN dnf5 -y install dnf5-plugins
+#RUN dnf5 -y install dnf5-plugins
 
 #RUN rm -rf /lib/modules/*
 #COPY --from="ghcr.io/swam-web/kinoite-gaming-next-generation:latest" /lib/modules /lib/modules
 
-RUN dnf5 -y install git curl wget
-
-
+#RUN dnf5 -y install git curl wget
 
 RUN cd /tmp && git clone --depth 1 https://github.com/Swam-web/Kinoite-Gaming-Next-Generation
 
@@ -15,7 +13,6 @@ RUN cd /tmp && git clone --depth 1 https://github.com/Swam-web/Kinoite-Gaming-Ne
 RUN sh /tmp/Kinoite-Gaming-Next-Generation/files/scripts/kernel-cachyos.sh
 
 RUN sh /tmp/Kinoite-Gaming-Next-Generation/files/scripts/tuning.sh
-
 
 RUN dnf5 -y remove systemd-oomd-defaults
 
